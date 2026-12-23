@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>STOP Dashboard — Nevada Traffic Stops 2022–2024</title>
+<style>
+:root{
+  --scarlet:#B10202; --scarlet-dark:#8A0101; --gray:#666666; --gray-dark:#4A4F55;
+  --gray-light:#767A7E; --line:#E3E3E1; --surface:#FFFFFF; --page:#F5F5F4;
+  --ink:#111111; --ink2:#3A3A3A; --muted:#6B6B6B; --charcoal:#2B2B2B; --bar:#4A4F55; --bar-dim:#8A8D91;
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Times New Roman",Times,serif;background:var(--page);color:var(--ink);font-size:14px;line-height:1.45}
+header{background:var(--charcoal);color:#fff;padding:18px 32px 16px;border-bottom:5px solid var(--scarlet)}
+header .eyebrow{font-size:12px;letter-spacing:.08em;text-transform:uppercase;opacity:.9}
+header h1{margin:4px 0 2px;font-size:26px;font-weight:700}
+header p{margin:0;font-size:14px;opacity:.95}
+.draft{background:#FFF4D6;color:#5A4300;border-bottom:1px solid #E9D49A;padding:7px 32px;font-size:13px}
+.filters{position:sticky;top:0;z-index:5;background:var(--surface);border-bottom:1px solid var(--line);padding:12px 32px;display:flex;gap:24px;align-items:center;flex-wrap:wrap}
+.filters label{font-size:12px;color:var(--ink2);text-transform:uppercase;letter-spacing:.05em;margin-right:8px}
+.seg{display:inline-flex;border:1px solid var(--gray-light);border-radius:6px;overflow:hidden}
+.seg button{border:0;background:#fff;padding:7px 14px;font:inherit;cursor:pointer;color:var(--ink);border-right:1px solid var(--line)}
+.seg button:last-child{border-right:0}
+.seg button[aria-pressed="true"]{background:var(--charcoal);color:#fff}
+select{font:inherit;padding:7px 10px;border:1px solid var(--gray-light);border-radius:6px;background:#fff;min-width:220px}
+.reset{font:inherit;background:none;border:0;color:var(--ink2);cursor:pointer;text-decoration:underline;padding:0}
+nav.tabs{background:var(--surface);border-bottom:1px solid var(--line);padding:0 32px;display:flex;gap:2px;overflow-x:auto}
+nav.tabs button{font:inherit;font-size:16px;font-weight:700;background:none;border:0;border-bottom:3px solid transparent;padding:12px 16px 10px;cursor:pointer;color:#5A5A5A;white-space:nowrap}
+nav.tabs button:hover{color:var(--ink)}
+nav.tabs button[aria-selected="true"]{color:var(--ink);border-bottom-color:var(--scarlet)}
+.panel{display:none}.panel.on{display:block}
+.intro{font-size:14px;color:var(--ink2);margin:0 0 14px;max-width:960px}
+.intro a.nl{color:var(--scarlet);font-weight:700;text-decoration:underline;cursor:pointer}
+.filters .hint{font-size:12px;color:var(--muted)}
+main{padding:20px 32px 40px;max-width:1400px;margin:0 auto}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px;margin-bottom:18px}
+.kpi{background:var(--surface);border:1px solid var(--line);border-top:4px solid var(--charcoal);border-radius:6px;padding:14px 16px}
+.kpi:first-child{border-top-color:var(--scarlet)}
+.kpi .k{font-size:13px;font-weight:700;color:var(--ink);text-transform:uppercase;letter-spacing:.05em}
+.kpi .v{font-size:28px;font-weight:700;margin-top:4px}
+.kpi .s{font-size:12.5px;color:var(--muted)}
+.grid{display:grid;grid-template-columns:repeat(12,1fr);gap:14px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:14px 16px 12px;grid-column:span 6;min-width:0}
+.card.w4{grid-column:span 4}.card.w8{grid-column:span 8}.card.w12{grid-column:span 12}
+@media (max-width:1000px){.card,.card.w4,.card.w8{grid-column:span 12}}
+.card h2{font-size:17px;margin:0;font-weight:700;color:var(--ink);padding-left:9px;border-left:4px solid var(--scarlet);line-height:1.25}
+.card .sub{font-size:12.5px;color:var(--muted);margin:4px 0 8px 13px}
+.xref{font-size:12.5px;color:var(--ink2);margin:8px 0 0;padding-top:7px;border-top:1px dashed var(--line)}
+.xref a{color:var(--scarlet);font-weight:700;text-decoration:underline;cursor:pointer}
+.abbr{font-size:12.5px;color:var(--ink2);margin:6px 0 0}
+.card-head{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+.view{display:inline-flex;border:1.5px solid var(--charcoal);border-radius:6px;overflow:hidden;flex-shrink:0}
+.view button{font:inherit;font-size:13px;font-weight:700;border:0;background:#fff;color:var(--charcoal);padding:5px 12px;cursor:pointer;display:inline-flex;align-items:center;gap:5px}
+.view button+button{border-left:1.5px solid var(--charcoal)}
+.view button[aria-pressed="true"]{background:var(--charcoal);color:#fff}
+.view button:not([aria-pressed="true"]):hover{background:#EDEDED}
+.view svg{width:13px;height:13px;display:inline}
+.dimsw{display:inline-flex;border:1.5px solid var(--charcoal);border-radius:6px;overflow:hidden;margin:2px 0 10px 13px}
+.dimsw button{font:inherit;font-size:13.5px;font-weight:700;border:0;background:#fff;color:var(--charcoal);padding:6px 14px;cursor:pointer}
+.dimsw button+button{border-left:1.5px solid var(--charcoal)}
+.dimsw button[aria-pressed="true"]{background:var(--charcoal);color:#fff}
+svg{display:block;width:100%;height:auto;overflow:visible}
+svg text{font-family:inherit;fill:var(--ink);font-size:12.5px}
+svg .val{fill:var(--ink);font-size:12.5px;font-weight:700}
+svg .tick{fill:var(--muted);font-size:11.5px;font-weight:400}
+svg .grid line{stroke:var(--line)}
+.bar{fill:var(--bar)}
+.bar.sel{fill:var(--scarlet)}
+.bar.warn{fill:#85888D}
+.bar.dim{fill:var(--bar-dim)}
+.y0{fill:#8A8D91}.y1{fill:#2B2B2B}.y2{fill:#B10202}
+.bar.alt{fill:var(--gray)}
+.hit{fill:transparent;cursor:pointer}
+.hit:hover + .bar, .bar:hover{opacity:.85}
+table.dt{width:100%;border-collapse:collapse;font-size:13px}
+table.dt th,table.dt td{padding:4px 6px;border-bottom:1px solid var(--line);text-align:right}
+table.dt th:first-child,table.dt td:first-child{text-align:left}
+table.dt th{color:var(--ink);font-weight:700;border-bottom:2px solid var(--charcoal)}
+.legend{display:flex;gap:14px;font-size:13px;font-weight:700;color:var(--ink);margin:0 0 6px;flex-wrap:wrap}
+.legend span{display:inline-flex;align-items:center;gap:5px}
+.legend i{width:11px;height:11px;border-radius:2px;display:inline-block}
+.tip{position:fixed;pointer-events:none;background:#1F1F1F;color:#fff;font-size:12px;padding:6px 9px;border-radius:4px;opacity:0;transition:opacity .08s;z-index:20;max-width:280px}
+.tip b{display:block}
+.notes{margin-top:22px;background:var(--surface);border:1px solid var(--line);border-left:4px solid var(--scarlet);border-radius:6px;padding:14px 18px;font-size:13.5px;color:var(--ink2)}
+.notes li{scroll-margin-top:90px;padding:3px 6px;border-radius:4px;transition:background .6s}
+.notes li.flash{background:#FBE9E9}
+.notes h2{margin:0 0 6px;font-size:17px;color:var(--ink);padding-left:0;border-left:0}
+.notes ol{margin:0;padding-left:20px}
+.notes li{margin:3px 0}
+sup.fn{color:var(--scarlet);font-weight:700}
+footer{background:var(--charcoal);color:#fff;padding:16px 32px;font-size:12px}
+footer a{color:#fff}
+.hidden{display:none}
+.sr-only{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+.skip{position:absolute;left:12px;top:-60px;background:#fff;color:var(--ink);padding:8px 14px;border:2px solid var(--scarlet);border-radius:4px;z-index:50;font-weight:700}
+.skip:focus{top:10px}
+a:focus-visible,button:focus-visible,select:focus-visible,[tabindex]:focus-visible{outline:3px solid #1A5FB4;outline-offset:2px}
+.seg button:focus-visible,.view button:focus-visible,.dimsw button:focus-visible{outline:3px solid #1A5FB4;outline-offset:-4px;box-shadow:inset 0 0 0 5px #fff}
+.notes li:focus{outline:3px solid #1A5FB4;outline-offset:2px}
+.tscroll{overflow-x:auto}
+@media (max-height:640px),(max-width:700px){.filters{position:static}}
+@media (max-width:700px){nav.tabs{flex-wrap:wrap;padding:0 12px}nav.tabs button{padding:10px 10px 8px;font-size:15px}main,.filters,header,.draft{padding-left:14px;padding-right:14px}select{min-width:0;max-width:100%}.card-head{flex-wrap:wrap}}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to dashboard content</a>
+<header>
+  <div class="eyebrow">Kirk Kerkorian School of Medicine at UNLV · Traffic Safety Research</div>
+  <h1>Statistical Transparency of Policing (STOP) Dashboard</h1>
+  <p>Nevada traffic stops reported through the electronic citation system, 2022–2024 (SB 236)</p>
+</header>
+
+<nav class="tabs" aria-label="Dashboard sections"><div role="tablist" aria-label="Dashboard sections" id="tabs" style="display:contents">
+  <button role="tab" id="tab-overview" aria-controls="p-overview" data-tab="overview">Overview</button>
+  <button role="tab" id="tab-demo" aria-controls="p-demo" data-tab="demo">Driver Demographics</button>
+  <button role="tab" id="tab-outcomes" aria-controls="p-outcomes" data-tab="outcomes">Stop Outcomes</button>
+  <button role="tab" id="tab-trends" aria-controls="p-trends" data-tab="trends">Trends</button>
+  <button role="tab" id="tab-time" aria-controls="p-time" data-tab="time">Time of Stop</button>
+  <button role="tab" id="tab-agency" aria-controls="p-agency" data-tab="agency">By Agency</button>
+  <button role="tab" id="tab-notes" aria-controls="p-notes" data-tab="notes">Notes &amp; Methods</button>
+</div></nav>
+<div class="filters" role="region" aria-label="Filters">
+  <div id="yearWrap"><label aria-hidden="true">Year</label><span class="seg" id="yearSeg" role="group" aria-label="Year"></span></div>
+  <div id="agencyWrap"><label for="agencySel">Agency</label><select id="agencySel"></select></div>
+  <button class="reset" id="reset">Reset filters</button>
+  <span class="hint" id="hint" aria-live="polite"></span>
+</div>
+
+<main id="main" tabindex="-1">
+  <div id="status" class="sr-only" role="status" aria-live="polite"></div>
+  <section class="kpis" id="kpis" aria-label="Summary"></section>
+
+  <section class="panel" id="p-overview" role="tabpanel" aria-labelledby="tab-overview" tabindex="0">
+    <p class="intro">Traffic stops that Nevada law enforcement agencies reported through the electronic citation system under SB 236. Use the filters above; they apply to every tab.</p>
+    <div class="grid">
+      <div class="card w4" id="c-year"></div>
+      <div class="card w8" id="c-agency"></div>
+    </div>
+  </section>
+
+  <section class="panel" id="p-demo" role="tabpanel" aria-labelledby="tab-demo" tabindex="0">
+    <p class="intro">Race and ethnicity are the officer’s perception of the driver. Sex and age come from the driver’s license.</p>
+    <div class="grid">
+      <div class="card" id="c-race"></div>
+      <div class="card" id="c-eth"></div>
+      <div class="card w4" id="c-sex"></div>
+      <div class="card w8" id="c-age"></div>
+    </div>
+  </section>
+
+  <section class="panel" id="p-outcomes" role="tabpanel" aria-labelledby="tab-outcomes" tabindex="0">
+    <p class="intro">Warnings and citations recorded for each stop, as presented in the STOP reports (<a class="nl" href="#note9" data-n="9">note 9</a>). Warnings were not required to be reported in 2022–2023, so warning shares in those years are likely undercounts (<a class="nl" href="#note6" data-n="6">note 6</a>).</p>
+    <div class="grid">
+      <div class="card w4" id="c-res"></div>
+      <div class="card w8" id="c-raceRes"></div>
+    </div>
+  </section>
+
+  <section class="panel" id="p-trends" role="tabpanel" aria-labelledby="tab-trends" tabindex="0">
+    <p class="intro">Year-to-year change for the selected agency. The year filter does not apply on this tab. Part of the increase in recorded stops reflects expanded reporting requirements, so compare years with caution (<a class="nl" href="#note7" data-n="7">note 7</a>).</p>
+    <div class="grid">
+      <div class="card w12" id="c-monthly"></div>
+      <div class="card" id="t-race"></div>
+      <div class="card" id="t-eth"></div>
+      <div class="card" id="t-sex"></div>
+      <div class="card" id="t-res"></div>
+      <div class="card w12" id="t-age"></div>
+    </div>
+  </section>
+
+  <section class="panel" id="p-time" role="tabpanel" aria-labelledby="tab-time" tabindex="0">
+    <div class="grid">
+      <div class="card w12" id="c-mon"></div>
+      <div class="card" id="c-day"></div>
+      <div class="card" id="c-tb"></div>
+    </div>
+  </section>
+
+  <section class="panel" id="p-agency" role="tabpanel" aria-labelledby="tab-agency" tabindex="0">
+    <p class="intro">The agency filter does not apply on this tab. Click a bar to select that agency for the other tabs. The table below can show race, ethnicity, sex, or age group by agency.</p>
+    <div class="grid">
+      <div class="card w12" id="c-agency2"></div>
+      <div class="card w12" id="c-agencyRace"></div>
+    </div>
+  </section>
+
+  <section class="panel" id="p-notes" role="tabpanel" aria-labelledby="tab-notes" tabindex="0">
+<section class="notes" style="margin-top:0">
+    <h2>Notes &amp; Methods</h2>
+    <ol>
+      <li id="note1"><strong>Combined race category.</strong> Effective January 6, 2025, Asian and Native Hawaiian/Pacific Islander are reported as a single category. For consistency, 2022–2024 data on this dashboard have been re-coded into the combined category. The previously published STOP reports used the original categories: across 2022–2024 they list 65,840 stops of drivers perceived as Asian and 13,705 perceived as Hawaiian/Pacific Islander (79,545 combined). Those reports have not been revised.</li>
+      <li id="note2"><strong>Perceived race and ethnicity.</strong> Race and ethnicity are the officer’s perception of the driver, not the driver’s self-identification. Race and ethnicity are recorded as separate fields, so a driver perceived as Hispanic is also assigned a race.</li>
+      <li id="note3"><strong>Percentages.</strong> Percentages use all stops in the current selection as the denominator, matching the STOP reports. Unknown, missing, and excluded records are shown in demographic charts so those categories add to 100%.</li>
+      <li id="note4"><strong>Sex.</strong> Sex comes from the driver’s license. Drivers listed as “X” (n=339 across 2022–2024) and records with unknown sex are shown as “Excluded/Unknown,” following the report.</li>
+      <li id="note5"><strong>Age.</strong> Drivers recorded as under 16 (n=4,190 across 2022–2024) are excluded from age groups because of likely data-entry problems; they appear under “Excluded/Unknown.” Age groups follow NHTSA definitions.</li>
+      <li id="note6"><strong>Warnings.</strong> SB 236 did not require reporting of warnings in 2022 and 2023; it became required in 2024. Warning counts for 2022–2023 may be incomplete, and the data do not distinguish written from verbal warnings.</li>
+      <li id="note7"><strong>Comparing years.</strong> Recorded stops rose between 2022 and 2024 because of expanded reporting requirements under SB 236, changing agency practices, and quality-control updates by the data collection agency with input from the UNLV team. Differences between years do not necessarily reflect changes in policing, so compare years with caution.</li>
+      <li id="note8"><strong>Agencies.</strong> Agencies each reporting less than 1% of all traffic stops were aggregated into “Other Agencies.” Tribal agencies were grouped together and not categorized as “Other Agencies.” Reporting under SB 236 was not required for tribal agencies. Abbreviations: PD = Police Department; SO = Sheriff’s Office; SD = School District.</li>
+      <li id="note9"><strong>Data scope.</strong> Records reflect officer-initiated traffic stops with a citation or warning entered in the electronic citation system; citations issued during crash investigations are not included. Consistent with the STOP reports, arrest data are not presented: related arrests were not always reported in the electronic citation system, so these data do not provide meaningful information. As in the reports, warning and citation percentages do not add to 100% because some stops resulted in arrests.</li>
+    </ol>
+  </section>
+  </section>
+</main>
+
+<footer>
+  Source: Traffic stop records reported under SB 236 through the electronic citation systems of Nevada law enforcement agencies, 2022–2024; analysis by the UNLV STOP team, Kirk Kerkorian School of Medicine at UNLV. Funding provided by the Nevada Department of Public Safety, Office of Traffic Safety. Version 1.1, December 2026.
+  Questions: stopproject@medicine.unlv.edu · <a href="https://trafficsafety.sites.unlv.edu/statistical-transparency-of-policing/">STOP project website</a>
+</footer>
+
+<div class="tip" id="tip" aria-hidden="true"></div>
+
+<script>
+const DATA = {"years":["2022","2023","2024"],"agencies":["Nevada Highway Patrol","Las Vegas Metro PD","Henderson PD","North Las Vegas PD","Reno PD","Clark County SD PD","Carson City SO","Washoe County SO","Nye County SO","Sparks PD","Douglas County SO","Tribal Agencies","Other Agencies"],"dims":{"race":["White","Black/African American","Asian/Native Hawaiian/Pacific Islander","American Indian/Alaska Native","Unknown/Missing"],"eth":["Not Hispanic","Hispanic","Unknown/Missing"],"sex":["Male","Female","Excluded/Unknown"],"age":["16-20","21-25","26-30","31-35","36-40","41-45","46-50","51-55","56-60","61-65","Over 65","Excluded/Unknown"],"res":["Citation","Warning"],"mon":["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"],"day":["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"],"tb":["12:00am - 3:59am","4:00am - 7:59am","8:00am - 11:59am","12:00pm - 3:59pm","4:00pm - 7:59pm","8:00pm - 11:59pm"]},"cube":{"2022":{"Nevada Highway Patrol":{"n":104124,"race":[84738,11982,5485,1914,5],"eth":[80044,24026,54],"sex":[69412,34677,35],"age":[8688,15439,15302,13687,11144,9188,7690,6939,5628,4438,5908,73],"res":[88406,15656],"mon":[10173,8765,10465,9051,9553,8056,8953,8232,7295,7260,7854,8467],"day":[15131,13810,16877,16437,16060,13417,12392],"tb":[3702,14922,28511,30333,17206,9450],"raceRes":[[71605,13087],[10313,1655],[4748,736],[1735,178],[5,0]]},"Las Vegas Metro PD":{"n":85322,"race":[58183,19398,7350,388,3],"eth":[60691,24627,4],"sex":[50584,34694,44],"age":[6308,11629,12498,11586,9949,8417,6829,5878,4608,3260,4238,122],"res":[73666,11588],"mon":[7529,7595,7039,7010,7284,6944,6148,7277,6005,5854,7857,8780],"day":[7763,19090,18603,17324,9609,8388,4545],"tb":[4234,6874,23319,19587,20164,11144],"raceRes":[[50509,7641],[16488,2878],[6337,1011],[329,58],[3,0]]},"Henderson PD":{"n":19780,"race":[15224,3281,1242,32,1],"eth":[15563,4208,9],"sex":[11284,8486,10],"age":[1524,2511,2735,2573,2313,1997,1572,1434,1119,781,1193,28],"res":[14626,5150],"mon":[1561,1587,2306,1711,1301,1744,1305,2289,1119,1400,1693,1764],"day":[3335,3508,3357,3383,3194,2195,808],"tb":[504,4316,6725,4421,2614,1200],"raceRes":[[11129,4092],[2515,765],[955,287],[26,6],[1,0]]},"North Las Vegas PD":{"n":12961,"race":[7702,4674,493,25,67],"eth":[7905,4987,69],"sex":[7948,4942,71],"age":[1313,2212,2092,1817,1459,1093,824,733,592,337,377,112],"res":[12686,274],"mon":[1234,1132,1205,1214,1021,1184,1100,1166,1163,898,782,862],"day":[1933,1586,2235,2105,1718,1556,1828],"tb":[806,2173,4666,2020,1954,1342],"raceRes":[[7547,154],[4575,99],[472,21],[25,0],[67,0]]},"Reno PD":{"n":13200,"race":[11460,922,534,81,203],"eth":[10078,2916,206],"sex":[7989,5194,17],"age":[1655,2089,1752,1454,1242,1094,862,846,729,522,886,69],"res":[9970,3223],"mon":[1319,1434,1538,1208,1388,984,1001,1173,951,849,812,543],"day":[1569,1850,2187,2174,2619,1717,1084],"tb":[793,978,3445,4154,2186,1644],"raceRes":[[8794,2662],[569,352],[367,167],[43,38],[197,4]]},"Clark County SD PD":{"n":9976,"race":[6463,2516,925,72,0],"eth":[6717,3257,2],"sex":[5064,4911,1],"age":[839,1068,1283,1448,1366,1012,846,643,490,343,600,38],"res":[7015,2957],"mon":[1019,916,1058,861,589,477,300,1286,761,961,923,825],"day":[2089,2148,2190,2145,1341,55,8],"tb":[17,2362,2783,3614,1108,92],"raceRes":[[4501,1961],[1822,691],[647,278],[45,27],[0,0]]},"Carson City SO":{"n":8662,"race":[8268,180,132,80,2],"eth":[6669,1986,7],"sex":[5248,3404,10],"age":[890,1104,967,1003,842,695,574,546,527,475,892,147],"res":[5018,3631],"mon":[653,728,1038,740,612,593,694,814,554,638,791,807],"day":[994,1364,1412,1442,1443,1054,953],"tb":[1010,674,2382,1688,1524,1384],"raceRes":[[4833,3423],[85,95],[61,71],[37,42],[2,0]]},"Washoe County SO":{"n":9400,"race":[8571,380,397,51,1],"eth":[7241,2158,1],"sex":[6266,3113,21],"age":[892,1161,1065,1060,979,831,690,726,644,504,780,68],"res":[2130,7223],"mon":[1079,834,870,551,625,661,793,1045,815,925,725,477],"day":[1621,1518,1216,1863,1441,1006,735],"tb":[596,605,3322,2437,772,1668],"raceRes":[[1957,6573],[85,291],[79,316],[9,42],[0,1]]},"Nye County SO":{"n":6433,"race":[5562,473,317,78,3],"eth":[5239,1151,43],"sex":[4487,1941,5],"age":[414,711,816,748,690,561,522,534,477,346,607,7],"res":[3032,3395],"mon":[202,438,321,276,358,407,614,567,670,775,795,1010],"day":[944,779,925,866,1232,997,690],"tb":[580,373,939,1128,1769,1644],"raceRes":[[2601,2955],[231,242],[157,160],[40,38],[3,0]]},"Sparks PD":{"n":5160,"race":[4639,305,182,30,4],"eth":[3845,1309,6],"sex":[3047,2112,1],"age":[613,722,604,607,505,472,371,362,286,246,348,24],"res":[3850,1293],"mon":[251,361,343,582,559,276,401,382,561,432,464,548],"day":[604,1091,1154,1158,761,271,121],"tb":[292,382,1731,1608,853,294],"raceRes":[[3449,1175],[230,73],[147,35],[20,10],[4,0]]},"Douglas County SO":{"n":6734,"race":[6086,195,301,152,0],"eth":[5600,1133,1],"sex":[4466,2266,2],"age":[677,786,790,782,701,589,471,437,460,399,613,29],"res":[2361,4373],"mon":[454,477,724,621,587,505,576,585,654,633,578,340],"day":[1018,862,818,943,1232,1007,854],"tb":[481,675,1499,1148,1517,1414],"raceRes":[[2150,3936],[54,141],[100,201],[57,95],[0,0]]},"Tribal Agencies":{"n":2480,"race":[2069,101,108,200,2],"eth":[2041,425,14],"sex":[1822,657,1],"age":[129,256,314,345,291,276,183,206,167,125,179,9],"res":[2271,209],"mon":[232,161,115,116,180,122,113,448,327,214,244,208],"day":[405,323,205,217,377,446,507],"tb":[109,153,509,599,693,417],"raceRes":[[1895,174],[95,6],[99,9],[180,20],[2,0]]},"Other Agencies":{"n":22253,"race":[19000,1651,866,460,276],"eth":[16798,4828,627],"sex":[14965,7273,15],"age":[2239,2892,2889,2839,2310,2036,1598,1436,1309,1045,1499,161],"res":[13942,8104],"mon":[2077,1703,2164,1838,1781,1803,2050,1890,1695,1720,1895,1637],"day":[3027,3122,2974,3392,3663,3568,2507],"tb":[1452,1811,5297,5432,4312,3949],"raceRes":[[11679,7151],[1170,461],[589,276],[238,208],[266,8]]}},"2023":{"Nevada Highway Patrol":{"n":107224,"race":[87034,12283,5874,2028,5],"eth":[80900,26318,6],"sex":[72179,35012,33],"age":[8823,15730,15537,14146,11930,9694,7751,7134,5777,4646,5938,118],"res":[88576,18565],"mon":[8091,8440,9098,9148,9689,8145,9434,9003,8088,8365,9117,10606],"day":[14980,14658,18199,16047,16070,13144,14126],"tb":[3056,17527,29460,29747,17523,9911],"raceRes":[[71414,15559],[10395,1870],[5025,848],[1737,288],[5,0]]},"Las Vegas Metro PD":{"n":205853,"race":[129270,60439,15098,1045,1],"eth":[142592,63260,1],"sex":[133010,72579,264],"age":[13955,27589,30338,30000,24551,20665,15809,14276,11037,7671,9308,654],"res":[95519,110026],"mon":[20593,18961,23583,20282,19350,17725,15785,15330,13552,12551,14444,13697],"day":[24616,35616,35781,33990,28461,25478,21911],"tb":[24542,17465,40520,34022,46476,42828],"raceRes":[[62397,66726],[25445,34845],[7223,7863],[453,592],[1,0]]},"Henderson PD":{"n":22266,"race":[16608,4091,1522,45,0],"eth":[17280,4986,0],"sex":[13224,9035,7],"age":[1626,2591,2885,2819,2589,2370,1726,1653,1406,985,1526,90],"res":[8851,13409],"mon":[2823,2502,2615,1924,1783,1665,1385,1913,1385,1284,1430,1557],"day":[3529,2963,2843,3000,3871,4159,1901],"tb":[1082,4203,7123,4346,3441,2071],"raceRes":[[6656,9947],[1655,2435],[530,992],[10,35],[0,0]]},"North Las Vegas PD":{"n":17943,"race":[10580,6497,692,20,154],"eth":[10979,6810,154],"sex":[10808,6977,158],"age":[1683,2818,2774,2528,2019,1644,1226,1097,749,545,646,214],"res":[14750,3186],"mon":[1099,1136,1854,1757,1147,2374,1258,1953,1544,1038,1611,1172],"day":[2225,2056,2540,3130,3523,2619,1850],"tb":[811,2649,6289,2952,3294,1948],"raceRes":[[8748,1829],[5321,1172],[518,174],[10,10],[153,1]]},"Reno PD":{"n":9872,"race":[8860,659,317,34,2],"eth":[7448,2420,4],"sex":[6126,3738,8],"age":[1252,1532,1373,1205,967,757,631,561,497,417,629,51],"res":[8799,1057],"mon":[393,527,768,1039,848,962,1007,1275,1082,636,818,517],"day":[1086,1392,1831,1796,1818,1204,745],"tb":[331,1165,2943,2822,1717,894],"raceRes":[[7943,901],[563,96],[265,52],[26,8],[2,0]]},"Clark County SD PD":{"n":10894,"race":[7380,2584,895,35,0],"eth":[6857,4036,1],"sex":[5698,5194,2],"age":[936,1075,1344,1546,1439,1219,928,793,528,401,620,65],"res":[7935,2938],"mon":[888,680,700,710,762,918,612,1428,1276,1100,978,842],"day":[1922,2558,2336,2265,1589,133,91],"tb":[30,2959,2401,4138,1112,254],"raceRes":[[5377,1990],[1912,665],[625,269],[21,14],[0,0]]},"Carson City SO":{"n":9277,"race":[8959,148,120,50,0],"eth":[7225,2052,0],"sex":[5585,3670,22],"age":[917,1047,1104,1056,884,772,603,599,623,482,986,204],"res":[5820,3431],"mon":[1072,1053,989,802,744,824,601,831,648,513,605,595],"day":[878,1541,1700,1614,1671,1078,795],"tb":[901,910,2713,1851,1663,1239],"raceRes":[[5638,3296],[80,67],[64,56],[38,12],[0,0]]},"Washoe County SO":{"n":13255,"race":[12245,480,408,120,2],"eth":[10152,3101,2],"sex":[8720,4518,17],"age":[1229,1545,1532,1447,1435,1220,1041,996,883,706,1139,82],"res":[2404,10799],"mon":[700,964,1010,1266,1098,1320,1421,829,1127,1100,1317,1103],"day":[2183,2507,2256,2384,2035,1201,689],"tb":[646,896,4533,3422,1392,2366],"raceRes":[[2198,10001],[103,373],[83,324],[19,100],[1,1]]},"Nye County SO":{"n":9347,"race":[8047,681,464,155,0],"eth":[7599,1721,27],"sex":[6477,2859,11],"age":[565,994,1049,1072,981,860,706,782,715,558,1038,27],"res":[2911,6433],"mon":[892,1057,1419,1146,719,703,454,390,723,505,630,709],"day":[1286,997,1149,1436,2150,1416,913],"tb":[835,769,1863,1999,1913,1968],"raceRes":[[2487,5558],[247,434],[140,323],[37,118],[0,0]]},"Sparks PD":{"n":5455,"race":[4868,356,201,30,0],"eth":[3805,1650,0],"sex":[3375,2074,6],"age":[723,755,739,682,522,457,354,292,287,208,356,80],"res":[3561,1607],"mon":[406,492,752,551,485,460,670,490,439,160,313,237],"day":[760,1287,1126,1171,651,262,198],"tb":[340,467,1808,1514,936,390],"raceRes":[[3179,1436],[238,99],[125,64],[19,8],[0,0]]},"Douglas County SO":{"n":5722,"race":[5233,153,224,112,0],"eth":[4655,1067,0],"sex":[3864,1856,2],"age":[657,623,681,685,587,522,370,359,286,319,589,44],"res":[2141,3572],"mon":[457,557,501,476,567,357,444,531,588,352,393,499],"day":[1066,768,916,763,748,691,770],"tb":[468,405,1034,1023,1553,1239],"raceRes":[[1952,3272],[47,106],[108,116],[34,78],[0,0]]},"Tribal Agencies":{"n":1628,"race":[1319,60,70,179,0],"eth":[1324,304,0],"sex":[1190,434,4],"age":[114,158,229,179,228,162,123,115,106,78,124,12],"res":[1479,144],"mon":[118,128,141,143,172,142,163,232,91,116,92,90],"day":[257,227,121,122,277,302,322],"tb":[58,161,296,352,505,256],"raceRes":[[1202,112],[56,4],[64,6],[157,22],[0,0]]},"Other Agencies":{"n":21309,"race":[18168,1947,876,283,35],"eth":[16181,5122,6],"sex":[14584,6700,25],"age":[2133,2752,2851,2588,2183,2000,1511,1400,1198,1019,1474,200],"res":[14205,6898],"mon":[1522,1594,1988,1741,1727,1597,2119,1939,1832,1597,1880,1773],"day":[2830,2688,2847,3147,3747,3381,2669],"tb":[1339,2140,5020,4625,4236,3949],"raceRes":[[12010,5986],[1410,513],[589,284],[161,115],[35,0]]}},"2024":{"Nevada Highway Patrol":{"n":142076,"race":[113162,15475,9427,2106,1906],"eth":[107526,34549,1],"sex":[98217,43650,209],"age":[10379,18879,19066,18325,15831,13583,10930,10076,8407,6641,9578,381],"res":[98114,43837],"mon":[12310,11907,12047,12513,13086,11725,12055,11764,10154,10845,11651,12019],"day":[20060,21061,23779,21602,21861,16536,17177],"tb":[4654,21016,36196,39102,25631,15477],"raceRes":[[78007,35077],[10651,4785],[6350,3076],[1640,459],[1466,440]]},"Las Vegas Metro PD":{"n":228480,"race":[146577,61885,18369,970,679],"eth":[151652,76828,0],"sex":[148023,80200,257],"age":[15264,30238,33004,33154,27738,23038,18079,15897,12306,8582,10658,522],"res":[132203,95978],"mon":[17068,17457,22146,20814,21661,20451,18328,18423,16296,15508,20394,19934],"day":[30850,34539,34835,34973,34200,31207,27876],"tb":[26507,21991,44880,31775,53253,50074],"raceRes":[[85813,60622],[34961,26780],[10524,7833],[550,419],[355,324]]},"Henderson PD":{"n":24360,"race":[18036,4398,1768,44,114],"eth":[18274,6086,0],"sex":[14674,9669,17],"age":[1782,2783,3293,3198,2886,2451,2012,1754,1331,1067,1717,86],"res":[11729,12614],"mon":[3248,1996,2120,2411,2519,2254,1986,1565,1693,1812,1529,1227],"day":[4413,2837,2903,2737,4439,5055,1976],"tb":[1353,4663,7517,3915,4152,2760],"raceRes":[[8702,9321],[2218,2176],[725,1043],[16,28],[68,46]]},"North Las Vegas PD":{"n":15428,"race":[9174,5461,522,12,259],"eth":[9075,6154,199],"sex":[9482,5746,200],"age":[1353,2442,2333,2280,1810,1400,1023,855,676,490,526,240],"res":[12620,2802],"mon":[1892,1227,1633,1059,973,1783,1048,1325,1185,1142,1114,1047],"day":[2290,2373,2338,2085,2766,1810,1766],"tb":[1309,2404,4389,2189,3201,1936],"raceRes":[[7496,1676],[4471,986],[400,122],[5,7],[248,11]]},"Reno PD":{"n":8301,"race":[7210,595,264,23,209],"eth":[6079,2220,2],"sex":[5160,3125,16],"age":[1069,1273,1093,1017,805,679,544,496,417,381,503,24],"res":[7881,414],"mon":[800,709,844,689,730,703,609,785,865,497,498,572],"day":[1231,1588,1327,1301,1571,644,639],"tb":[251,623,2706,2313,1781,627],"raceRes":[[6838,366],[568,27],[246,18],[22,1],[207,2]]},"Clark County SD PD":{"n":13358,"race":[8831,3169,1297,34,27],"eth":[8354,5004,0],"sex":[6784,6570,4],"age":[1125,1193,1522,1950,1831,1560,1169,940,688,501,787,92],"res":[9487,3863],"mon":[1287,1223,1149,1194,1347,571,333,1624,1385,1475,932,838],"day":[2579,3231,3229,2592,1621,52,54],"tb":[34,4166,3845,4780,444,89],"raceRes":[[6289,2540],[2256,908],[898,399],[23,11],[21,5]]},"Carson City SO":{"n":7515,"race":[7259,135,79,42,0],"eth":[5650,1865,0],"sex":[4778,2734,3],"age":[758,912,877,886,695,658,511,498,420,481,716,103],"res":[3814,3689],"mon":[694,625,629,678,510,578,678,655,635,535,703,595],"day":[1143,1164,1090,1057,1067,1042,952],"tb":[1096,866,1989,1291,1228,1045],"raceRes":[[3707,3540],[63,72],[25,54],[19,23],[0,0]]},"Washoe County SO":{"n":14280,"race":[12913,651,500,142,74],"eth":[11146,3134,0],"sex":[9854,4397,29],"age":[1241,1568,1604,1637,1575,1380,1110,1006,930,839,1300,90],"res":[2323,11906],"mon":[1215,1185,1222,1254,1279,1096,1264,1251,1132,1139,1138,1105],"day":[2083,3044,1491,2957,2535,1299,871],"tb":[759,778,4661,3551,1688,2843],"raceRes":[[2077,10792],[104,541],[91,408],[14,128],[37,37]]},"Nye County SO":{"n":10385,"race":[8880,710,441,108,246],"eth":[8387,1997,1],"sex":[7280,3092,13],"age":[667,1023,1057,1191,1066,974,882,864,841,691,1095,34],"res":[3911,6467],"mon":[818,844,805,812,949,983,1065,1102,1021,559,771,656],"day":[1763,1258,983,1477,1843,1510,1551],"tb":[1025,693,2086,2616,2010,1955],"raceRes":[[3276,5597],[312,398],[160,281],[40,68],[123,123]]},"Sparks PD":{"n":5827,"race":[5107,411,244,42,23],"eth":[4204,1623,0],"sex":[3388,2432,7],"age":[783,787,696,741,628,491,365,328,267,265,415,61],"res":[3811,1719],"mon":[443,378,486,490,477,302,526,670,495,540,526,494],"day":[820,1427,1215,1182,728,242,213],"tb":[223,452,2259,1672,920,301],"raceRes":[[3353,1523],[260,115],[157,67],[23,10],[18,4]]},"Douglas County SO":{"n":6242,"race":[5679,144,253,112,54],"eth":[5179,1063,0],"sex":[4134,2104,4],"age":[702,692,687,667,627,531,443,409,359,363,740,22],"res":[2709,3530],"mon":[551,524,582,697,577,381,607,512,557,512,342,400],"day":[805,899,1246,849,885,807,751],"tb":[473,471,1130,1208,1693,1267],"raceRes":[[2460,3217],[51,93],[126,126],[36,76],[36,18]]},"Tribal Agencies":{"n":1926,"race":[1505,74,78,196,73],"eth":[1575,351,0],"sex":[1398,526,2],"age":[107,176,205,215,243,204,163,168,122,115,197,11],"res":[1840,81],"mon":[91,112,115,107,126,146,131,498,205,136,158,101],"day":[301,246,234,215,294,303,333],"tb":[44,182,376,556,458,310],"raceRes":[[1443,59],[71,3],[76,2],[180,14],[70,3]]},"Other Agencies":{"n":29041,"race":[24437,2588,1210,382,424],"eth":[22259,6780,2],"sex":[20022,8999,20],"age":[2710,3707,3595,3466,3071,2675,2081,2019,1712,1560,2188,257],"res":[17674,11128],"mon":[1888,1911,2486,2280,2613,2810,2525,2528,2475,2244,2694,2587],"day":[3873,3925,4107,4076,4959,4339,3762],"tb":[1798,2673,6851,6816,5782,5121],"raceRes":[[14714,9514],[1765,807],[721,487],[207,165],[267,155]]}}}};
+const D = DATA.dims, YEARS = DATA.years, AGENCIES = DATA.agencies;
+const state = {year:'All', agency:'All'};
+const fmt = n => n.toLocaleString('en-US');
+const pct = (n,d) => d ? (100*n/d) : 0;
+const p1 = v => v.toFixed(1)+'%';
+const RACE_SHORT = {};
+
+function sel(year, agency){
+  const ys = year==='All'?YEARS:[year], as = agency==='All'?AGENCIES:[agency];
+  const out = {n:0}; for (const d in D) out[d]=D[d].map(()=>0);
+  out.raceRes = D.race.map(()=>D.res.map(()=>0));
+  for (const y of ys) for (const a of as){
+    const c = DATA.cube[y][a]; out.n += c.n;
+    for (const d in D) c[d].forEach((v,i)=>out[d][i]+=v);
+    c.raceRes.forEach((r,i)=>r.forEach((v,j)=>out.raceRes[i][j]+=v));
+  }
+  return out;
+}
+
+/* tooltip */
+const tip = document.getElementById('tip');
+function showTip(e, html){ tip.innerHTML=html; tip.style.opacity=1; moveTip(e); }
+function moveTip(e){ const x=Math.min(e.clientX+14, innerWidth-tip.offsetWidth-8); tip.style.left=x+'px'; tip.style.top=(e.clientY+14)+'px'; }
+function hideTip(){ tip.style.opacity=0; }
+document.addEventListener('scroll', hideTip, true);
+document.addEventListener('keydown', e=>{ if(e.key==='Escape') hideTip(); });
+
+/* card scaffolding with chart/table toggle */
+const ICON_CHART='<svg viewBox="0 0 16 16" aria-hidden="true"><rect x="1" y="8" width="3" height="7" fill="currentColor"/><rect x="6.5" y="4" width="3" height="11" fill="currentColor"/><rect x="12" y="1" width="3" height="14" fill="currentColor"/></svg>';
+const ICON_TABLE='<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M1 2h14v12H1z M1 6h14 M1 10h14 M6 2v12" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>';
+const noteRef = (ns, pre='') => ns&&ns.length ? `<div class="xref">${pre}See ${ns.length>1?'notes':'note'} ${ns.map(n=>`<a class="nl" href="#note${n}" data-n="${n}" aria-label="Note ${n}">${n}</a>`).join(ns.length>2?', ':' and ').replace(/, (?=[^,]*$)/,', and ')} in Notes &amp; Methods.</div>` : (pre?`<div class="xref">${pre}</div>`:'');
+function card(id, title, sub, chartHTML, tableHTML, legendHTML='', notes=[], pre=''){
+  const el = document.getElementById(id);
+  const showTable = el.dataset.table==='1';
+  const plain = String(title).replace(/<[^>]+>/g,'');
+  const chart = String(chartHTML).replace('role="img"', `role="img" aria-label="${esc(plain)} chart. The same data are in the table that follows."`).replace(/ aria-label="[^"]*"(?=[^>]*aria-label=)/,'');
+  const tbl = `<div class="tscroll" tabindex="0" role="region" aria-label="${esc(plain)} table">${tableHTML.replace('<table class="dt">',`<table class="dt"><caption class="sr-only">${esc(plain)}, ${esc(String(sub).replace(/<[^>]+>/g,''))}</caption>`)}</div>`;
+  el.innerHTML = `<div class="card-head"><div><h2>${title}</h2><div class="sub">${sub}</div></div>
+    <div class="view" role="group" aria-label="View ${esc(plain)} as"><button data-v="0" aria-pressed="${!showTable}">${ICON_CHART}Chart</button><button data-v="1" aria-pressed="${showTable}">${ICON_TABLE}Table</button></div></div>
+    ${showTable?'':legendHTML}<div>${showTable?tbl:chart+'<div class="sr-only">'+tbl.replace('class="tscroll" tabindex="0" role="region"','role="region"')+'</div>'}</div>${noteRef(notes,pre)}`;
+  el.querySelectorAll('.view button').forEach(b=>b.onclick=()=>{ el.dataset.table = b.dataset.v; FOCUS=`#${id} .view button[data-v="${b.dataset.v}"]`; render(); });
+  return el;
+}
+function table(headers, rows){
+  return `<table class="dt"><thead><tr>${headers.map(h=>`<th scope="col">${h}</th>`).join('')}</tr></thead><tbody>${
+    rows.map(r=>`<tr>${r.map(c=>`<td>${c}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
+}
+const esc = s => String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;');
+
+/* horizontal bars */
+function hbars(labels, values, total, opts={}){
+  const W=opts.W||560, labW=opts.labW||190, rowH=28, padR=78, H=labels.length*rowH+4;
+  const max = Math.max(...values,1), sx = v => (W-labW-padR)*v/max;
+  let s=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(opts.aria||'')}">`;
+  labels.forEach((l,i)=>{
+    const y=i*rowH+4, w=Math.max(sx(values[i]), values[i]>0?2:0), cls = opts.cls?opts.cls(i):'bar';
+    s+=`<text x="${labW-8}" y="${y+15}" text-anchor="end">${esc(opts.short?.[l]||l)}</text>`;
+    s+=`<rect class="${cls}" x="${labW}" y="${y+2}" width="${w}" height="${rowH-10}" rx="3"></rect>`;
+    s+=`<text class="val" x="${labW+w+6}" y="${y+15}">${p1(pct(values[i],total))}</text>`;
+    s+=`<rect class="hit" data-i="${i}" x="0" y="${y}" width="${W}" height="${rowH}"></rect>`;
+  });
+  return s+'</svg>';
+}
+/* vertical bars */
+const _mctx=document.createElement('canvas').getContext('2d');
+function tw(s, bold){ _mctx.font=(bold?'700 ':'')+'12.5px "Times New Roman", Times, serif'; return _mctx.measureText(String(s)).width; }
+function axisFit(labels, slot, force){ const lw=Math.max(...labels.map(l=>tw(l))); const rot=force||lw>slot-8; return {rot, padB: rot?Math.ceil(lw*0.71+26):30}; }
+function vbars(labels, values, total, opts={}){
+  const W=opts.W||560, padL=40, padT=18;
+  const max=Math.max(...values,1), n=labels.length, bw=(W-padL)/n;
+  const fit=axisFit(labels,bw,opts.rot), padB=fit.padB, H=182+padB;
+  const raw=max/4, pw=Math.pow(10,Math.floor(Math.log10(raw))), step=[1,2,2.5,5,10].map(k=>k*pw).find(s=>s>=raw), nT=Math.ceil(max/step), nice=step*nT, sy=v=>(H-padB-padT)*v/nice;
+  let s=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(opts.aria||'')}"><g class="grid">`;
+  for(let k=0;k<=nT;k++){const v=step*k,y=H-padB-sy(v); s+=`<line x1="${padL}" x2="${W}" y1="${y}" y2="${y}"></line><text class="tick" x="${padL-6}" y="${y+4}" text-anchor="end">${total?(+pct(v,total).toFixed(1))+'%':short(v)}</text>`;}
+  s+='</g>';
+  labels.forEach((l,i)=>{
+    const x=padL+i*bw+bw*0.18, w=bw*0.64, h=sy(values[i]), y=H-padB-h, cls=opts.cls?opts.cls(i):'bar';
+    s+=`<path class="${cls}" d="${roundTop(x,y,w,h,3)}"></path>`;
+    const lx=x+w/2, ly=H-padB+14;
+    s+= fit.rot ? `<text x="${lx+4}" y="${ly}" text-anchor="end" transform="rotate(-45 ${lx+4} ${ly})">${esc(l)}</text>`
+                : `<text x="${lx}" y="${ly}" text-anchor="middle">${esc(l)}</text>`;
+    if(opts.labels){ const vt=opts.labels(values[i]); if(tw(vt,true)<=bw-3) s+=`<text class="val" x="${lx}" y="${y-5}" text-anchor="middle">${vt}</text>`; }
+    s+=`<rect class="hit" data-i="${i}" x="${padL+i*bw}" y="${padT}" width="${bw}" height="${H-padT}"></rect>`;
+  });
+  return s+'</svg>';
+}
+function roundTop(x,y,w,h,r){ if(h<=0) return ''; r=Math.min(r,h,w/2);
+  return `M${x},${y+h}V${y+r}Q${x},${y} ${x+r},${y}H${x+w-r}Q${x+w},${y} ${x+w},${y+r}V${y+h}Z`; }
+function niceMax(m){ const p=Math.pow(10,Math.floor(Math.log10(m))); for(const k of [1,1.5,2,2.5,3,4,5,6,8,10]) if(k*p>=m) return k*p; return 10*p; }
+function short(v){ return v>=1e6?(v/1e6).toFixed(v%1e6?1:0)+'M':v>=1e3?(+(v/1e3).toFixed(1))+'K':v; }
+function wireHover(el, fn){
+  el.querySelectorAll('.hit').forEach(h=>{
+    h.addEventListener('mousemove',e=>showTip(e, fn(+h.dataset.i)));
+    h.addEventListener('mouseleave',hideTip);
+  });
+}
+
+/* 100% stacked bars: outcome by race */
+/* Outcomes shown: Warning, Citation only (arrest data are not included in the dashboard; note 9) */
+const OUT_LAB=['Warning','Citation'], OUT_IDX=[1,0], OUT_COL=['#85888D','var(--scarlet)'], OUT_TXT=['#111','#fff'];
+const grp = r => r.reduce((a,b)=>a+b,0);
+function stack100(labels, rows, W=560, totals){
+  const labW=250, rowH=36, H=labels.length*rowH+4, avail=W-labW-4;
+  let s=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Warnings and citations by officer-perceived race">`;
+  labels.forEach((l,i)=>{
+    const tot=totals?totals[i]:grp(rows[i]); const y=i*rowH+4; let x=labW;
+    s+=`<text x="${labW-8}" y="${y+19}" text-anchor="end">${esc(l)}</text>`;
+    OUT_IDX.forEach((k,j)=>{ const v=rows[i][k], w=tot?avail*v/tot:0; if(w<=0) return;
+      s+=`<rect x="${x}" y="${y+4}" width="${Math.max(w-2,0.5)}" height="${rowH-12}" rx="3" style="fill:${OUT_COL[j]}"></rect>`;
+      if(w>48) s+=`<text x="${x+7}" y="${y+21}" style="fill:${OUT_TXT[j]};font-weight:700">${p1(pct(v,tot))}</text>`;
+      x+=w; });
+    s+=`<rect class="hit" data-i="${i}" x="0" y="${y}" width="${W}" height="${rowH}"></rect>`;
+  });
+  return s+'</svg>';
+}
+
+/* grouped bars: categories x years (sequential scarlet by year) */
+const YCLS=['y0','y1','y2'];
+function grouped(labels, series, opts={}){ // series: [{name, vals(share %)}]
+  const W=opts.W||560, padL=40, padT=14;
+  const fit=axisFit(labels,(W-padL)/labels.length,opts.rot), padB=fit.padB, H=196+padB;
+  const max=Math.max(...series.flatMap(s=>s.vals),1);
+  const raw=max/4, pw=Math.pow(10,Math.floor(Math.log10(raw))), step=[1,2,2.5,5,10].map(k=>k*pw).find(s=>s>=raw), nT=Math.ceil(max/step), nice=step*nT;
+  const sy=v=>(H-padB-padT)*v/nice, gw=(W-padL)/labels.length, bw=Math.min(22,(gw*0.78)/series.length);
+  let s=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(opts.aria||'')}"><g class="grid">`;
+  for(let k=0;k<=nT;k++){const v=step*k,y=H-padB-sy(v); s+=`<line x1="${padL}" x2="${W}" y1="${y}" y2="${y}"></line><text x="${padL-6}" y="${y+4}" text-anchor="end" class="tick">${+v.toFixed(1)}%</text>`;}
+  s+='</g>';
+  labels.forEach((l,i)=>{
+    const gx=padL+i*gw+(gw-bw*series.length-2*(series.length-1))/2;
+    series.forEach((se,j)=>{const h=sy(se.vals[i]), x=gx+j*(bw+2); s+=`<path class="${YCLS[j]}" d="${roundTop(x,H-padB-h,bw,h,3)}"></path>`;});
+    const lx=padL+i*gw+gw/2, ly=H-padB+15;
+    s+= fit.rot?`<text x="${lx+4}" y="${ly}" text-anchor="end" transform="rotate(-45 ${lx+4} ${ly})">${esc(l)}</text>`:`<text x="${lx}" y="${ly}" text-anchor="middle">${esc(l)}</text>`;
+    s+=`<rect class="hit" data-i="${i}" x="${padL+i*gw}" y="${padT}" width="${gw}" height="${H-padT}"></rect>`;
+  });
+  return s+'</svg>';
+}
+const yearLegend=()=>`<div class="legend"><span style="font-weight:400">Bars in each group, left to right:</span>${YEARS.map((y,j)=>`<span><i class="${YCLS[j]}" style="background:${['#8A8D91','#2B2B2B','#B10202'][j]}"></i>${y}</span>`).join('')}</div>`;
+
+/* monthly line across 36 months */
+function monthly(vals, labels, W){
+  const H=240,padL=48,padB=30,padT=14,n=vals.length,max=Math.max(...vals,1);
+  const raw=max/4, pw=Math.pow(10,Math.floor(Math.log10(raw))), step=[1,2,2.5,5,10].map(k=>k*pw).find(s=>s>=raw), nT=Math.ceil(max/step), nice=step*nT;
+  const sx=i=>padL+(W-padL-10)*i/(n-1), sy=v=>H-padB-(H-padB-padT)*v/nice;
+  let s=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Stops by month, 2022 to 2024"><g class="grid">`;
+  for(let k=0;k<=nT;k++){const v=step*k; s+=`<line x1="${padL}" x2="${W}" y1="${sy(v)}" y2="${sy(v)}"></line><text class="tick" x="${padL-6}" y="${sy(v)+4}" text-anchor="end">${short(v)}</text>`;}
+  s+='</g>';
+  [12,24].forEach(i=>{const x=(sx(i-1)+sx(i))/2; s+=`<line x1="${x}" x2="${x}" y1="${padT}" y2="${H-padB}" stroke="#BDBDBD" stroke-dasharray="3 3"></line>`;});
+  YEARS.forEach((y,k)=>s+=`<text x="${(sx(k*12)+sx(k*12+11))/2}" y="${H-6}" text-anchor="middle" style="font-weight:700;fill:#111">${y}</text>`);
+  s+=`<polyline fill="none" stroke="var(--charcoal)" stroke-width="2" stroke-linejoin="round" points="${vals.map((v,i)=>sx(i)+','+sy(v)).join(' ')}"></polyline>`;
+  vals.forEach((v,i)=>{ s+=`<circle cx="${sx(i)}" cy="${sy(v)}" r="3.5" fill="var(--scarlet)" stroke="#fff" stroke-width="1.5"></circle>`;
+    if(i%12===0||i%12===6) s+=`<text x="${sx(i)}" y="${H-padB+13}" text-anchor="middle">${labels[i].split(' ')[0]}</text>`;
+    const w=(W-padL)/n; s+=`<rect class="hit" data-i="${i}" x="${sx(i)-w/2}" y="${padT}" width="${w}" height="${H-padT-padB}"></rect>`; });
+  return s+'</svg>';
+}
+
+let TAB='overview', FOCUS=null, LASTSTATUS='';
+function render(){ renderInner(); if(FOCUS){ const f=document.querySelector(FOCUS); if(f) f.focus(); FOCUS=null; } }
+function renderInner(){
+  const cw = id => Math.max(260, document.getElementById(id).clientWidth-34);
+  const cur = sel(state.year, state.agency);
+  const yLab = state.year==='All'?'2022–2024':state.year, aLab = state.agency==='All'?'All agencies':state.agency;
+  const scope = `${yLab} · ${aLab}`;
+  const N=cur.n, r=cur.res;
+  const st=`Showing ${yLab}, ${aLab}: ${fmt(N)} traffic stops.`; if(st!==LASTSTATUS){ document.getElementById('status').textContent=st; LASTSTATUS=st; }
+  /* filter visibility per tab */
+  const yOff=TAB==='trends', aOff=TAB==='agency';
+  document.getElementById('yearWrap').style.opacity = yOff?.7:1;
+  document.getElementById('agencyWrap').style.opacity = aOff?.7:1;
+  ySeg.querySelectorAll('button').forEach(b=>b.disabled=yOff);
+  aSel.disabled=aOff;
+  document.getElementById('hint').textContent = TAB==='trends'?'Year filter does not apply on Trends.':TAB==='agency'?'Agency filter does not apply on By Agency.':'';
+  document.querySelector('.filters').style.display = TAB==='notes'?'none':'flex';
+
+  const kp=document.getElementById('kpis'); kp.style.display = TAB==='notes'?'none':'grid';
+  const nl = n => `<a class="nl" href="#note${n}" data-n="${n}" style="color:var(--scarlet);font-weight:700;text-decoration:underline;cursor:pointer">note ${n}</a>`;
+  kp.innerHTML = [
+    ['Traffic Stops', fmt(N), `${scope} · see ${nl(7)}`],
+    ['Warnings', p1(pct(r[1],N)), `${fmt(r[1])} stops · see ${nl(6)}`],
+    ['Citations', p1(pct(r[0],N)), `${fmt(r[0])} stops · see ${nl(9)}`]
+  ].map(([k,v,s])=>`<div class="kpi"><div class="k">${k}</div><div class="v">${v}</div><div class="s">${s}</div></div>`).join('');
+
+  const dist = (id,title,sub,dim,opts={})=>{
+    const labs=D[dim], vals=cur[dim];
+    const chart = opts.vertical ? vbars(opts.lab?labs.map(opts.lab):labs, vals, N, {W:cw(id),aria:title, rot:opts.rot, labels:opts.noLab?null:v=>p1(pct(v,N))})
+                                : hbars(labs, vals, N, {W:cw(id),aria:title, short:RACE_SHORT, labW:opts.labW});
+    const e=card(id,title,`${scope} · ${sub}`,chart,table(['Category','Stops','%'],labs.map((l,i)=>[l,fmt(vals[i]),p1(pct(vals[i],N))])),'',opts.notes||[]);
+    wireHover(e,i=>`<b>${labs[i]}</b>${fmt(vals[i])} stops (${p1(pct(vals[i],N))})`);
+  };
+  const agencyChart=(id)=>{
+    const av = AGENCIES.map(a=>sel(state.year,a).n), aTot=av.reduce((a,b)=>a+b,0);
+    const el=card(id,'Stops by Agency', `${yLab} · share of all stops · click a bar to select an agency`,
+      hbars(AGENCIES,av,aTot,{W:cw(id),aria:'Stops by agency',labW:160,cls:i=>state.agency==='All'?'bar':state.agency===AGENCIES[i]?'bar sel':'bar dim'}),
+      table(['Agency','Stops','%'],AGENCIES.map((a,i)=>[a,fmt(av[i]),p1(pct(av[i],aTot))])),'',[8],'PD = Police Department; SO = Sheriff’s Office; SD = School District. ');
+    wireHover(el,i=>`<b>${AGENCIES[i]}</b>${fmt(av[i])} stops (${p1(pct(av[i],aTot))})`);
+    el.querySelectorAll('.hit').forEach(h=>h.onclick=()=>{const a=AGENCIES[+h.dataset.i]; state.agency=state.agency===a?'All':a; sync();});
+  };
+
+  if(TAB==='overview'){
+    const yv = YEARS.map(y=>sel(y,state.agency).n);
+    const el=card('c-year','Stops by Year', aLab+' · click a bar to filter',
+      vbars(YEARS,yv,0,{W:cw('c-year'),aria:'Stops by year',labels:v=>short(v),cls:i=>state.year==='All'?'bar':state.year===YEARS[i]?'bar sel':'bar dim'}),
+      table(['Year','Stops'],YEARS.map((y,i)=>[y,fmt(yv[i])])),'',[7],'Recorded stops rose partly because reporting requirements expanded. ');
+    wireHover(el,i=>`<b>${YEARS[i]}</b>${fmt(yv[i])} stops`);
+    el.querySelectorAll('.hit').forEach(h=>h.onclick=()=>{state.year=state.year===YEARS[+h.dataset.i]?'All':YEARS[+h.dataset.i]; sync();});
+    agencyChart('c-agency');
+  }
+  if(TAB==='demo'){
+    dist('c-race','Officer-Perceived Race of Driver','% of stops','race',{labW:250,notes:[1,2]});
+    dist('c-eth','Officer-Perceived Ethnicity of Driver','% of stops','eth',{labW:130,notes:[2]});
+    dist('c-sex','Sex of Driver','% of stops','sex',{labW:130,notes:[4]});
+    dist('c-age','Age Group of Driver (Years)','% of stops','age',{vertical:true,lab:a=>a==='Excluded/Unknown'?'Excl./Unknown':a,notes:[5]});
+  }
+  if(TAB==='outcomes'){
+    { const vals=OUT_IDX.map(k=>cur.res[k]);
+      const e=card('c-res','Stop Outcome',`${scope} · % of stops`, hbars(OUT_LAB,vals,N,{W:cw('c-res'),aria:'Stop outcome',labW:90,cls:j=>j===1?'bar sel':'bar warn'}),
+        table(['Outcome','Stops','%'],OUT_LAB.map((l,j)=>[l,fmt(vals[j]),p1(pct(vals[j],N))])),'',[6,9],'Percentages do not add to 100% because some stops resulted in arrests, which are not shown. ');
+      wireHover(e,j=>`<b>${OUT_LAB[j]}</b>${fmt(vals[j])} stops (${p1(pct(vals[j],N))})`); }
+    const leg = `<div class="legend">${OUT_LAB.map((l,j)=>`<span><i style="background:${OUT_COL[j]}"></i>${l}</span>`).join('')}</div>`;
+    const rr = cur.raceRes;
+    const el=card('c-raceRes','Stop Outcome by Officer-Perceived Race', `${scope} · % of stops within each group`,
+      stack100(D.race, rr, cw('c-raceRes'), cur.race),
+      table(['Race','Stops','Warning %','Citation %'], D.race.map((l,i)=>{const t=cur.race[i];return [l,fmt(t),p1(pct(rr[i][1],t)),p1(pct(rr[i][0],t))];})), leg, [1,6,9]);
+    wireHover(el,i=>{const t=cur.race[i];return `<b>${D.race[i]}</b>${fmt(t)} stops<br>Warning ${p1(pct(rr[i][1],t))} · Citation ${p1(pct(rr[i][0],t))}`;});
+  }
+  if(TAB==='trends'){
+    const per = YEARS.map(y=>sel(y,state.agency));
+    const mv=[], ml=[]; YEARS.forEach((y,k)=>D.mon.forEach((m,i)=>{mv.push(per[k].mon[i]); ml.push(m+' '+y);}));
+    let el=card('c-monthly','Traffic Stops by Month, 2022–2024', aLab, monthly(mv,ml,cw('c-monthly')),
+      table(['Month',...YEARS], D.mon.map((m,i)=>[m,...per.map(p=>fmt(p.mon[i]))])),'',[6,7]);
+    wireHover(el,i=>`<b>${ml[i]}</b>${fmt(mv[i])} stops`);
+    const trend=(id,title,dim,opts={})=>{
+      const labs=opts.order||D[dim].filter((l,i)=>!opts.drop||!opts.drop.includes(l)); const idx=labs.map(l=>D[dim].indexOf(l));
+      const series=per.map((p,k)=>({name:YEARS[k], vals:idx.map(i=>pct(p[dim][i],p.n))}));
+      const shown=labs.map(l=>opts.short?.[l]||l);
+      const e=card(id,title,`${aLab} · % of stops in each year`, grouped(shown,series,{W:cw(id),aria:title,rot:opts.rot}),
+        table(['Category',...YEARS], labs.map((l,i)=>[l,...series.map(s=>p1(s.vals[i]))])), yearLegend(), opts.notes||[]);
+      wireHover(e,i=>`<b>${labs[i]}</b>`+series.map(s=>`${s.name}: ${p1(s.vals[i])}`).join('<br>'));
+    };
+    trend('t-race','Officer-Perceived Race by Year','race',{short:{'Asian/Native Hawaiian/Pacific Islander':'Asian/NH/PI','Black/African American':'Black/African American','American Indian/Alaska Native':'AI/AN'},drop:['Unknown/Missing'],notes:[1,2,7]});
+    trend('t-res','Stop Outcome by Year','res',{order:['Warning','Citation'],notes:[6,7,9]});
+    trend('t-eth','Officer-Perceived Ethnicity by Year','eth',{drop:['Unknown/Missing'],notes:[2,7]});
+    trend('t-sex','Sex of Driver by Year','sex',{drop:['Excluded/Unknown'],notes:[4,7]});
+    trend('t-age','Age Group of Driver by Year','age',{drop:['Excluded/Unknown'],notes:[5,7]});
+  }
+  if(TAB==='time'){
+    dist('c-mon','Stops by Month','% of stops','mon',{vertical:true,notes:[3]});
+    dist('c-day','Stops by Day of Week','% of stops','day',{vertical:true,lab:d=>d.slice(0,3),notes:[3]});
+    dist('c-tb','Stops by Time of Day','% of stops','tb',{vertical:true,rot:true,lab:t=>t.replace(':00','').replace(':59',''),notes:[3]});
+  }
+  if(TAB==='agency'){
+    agencyChart('c-agency2');
+    const XT={race:{t:'Officer-Perceived Race of Driver by Agency',b:'Race',n:[1,2,8],h:['White','Black/African American','Asian/NH/PI','American Indian/Alaska Native','Unknown/Missing']},
+              eth:{t:'Officer-Perceived Ethnicity of Driver by Agency',b:'Ethnicity',n:[2,8]},
+              sex:{t:'Sex of Driver by Agency',b:'Sex',n:[4,8]},
+              age:{t:'Age Group of Driver by Agency',b:'Age Group',n:[5,8]}};
+    const dim=state.xdim||'race', cfg=XT[dim];
+    const rows=AGENCIES.map(a=>{const c=sel(state.year,a); return [a,fmt(c.n),...c[dim].map(v=>p1(pct(v,c.n)))];});
+    const tot=sel(state.year,'All'); rows.push(['<b>All agencies</b>','<b>'+fmt(tot.n)+'</b>',...tot[dim].map(v=>'<b>'+p1(pct(v,tot.n))+'</b>')]);
+    const el=document.getElementById('c-agencyRace');
+    el.innerHTML=`<div class="card-head"><div><h2>${cfg.t}</h2><div class="sub">${yLab} · % of each agency’s stops (same layout as Tables 7–10 of the 2024 STOP report)</div></div></div>`+
+      `<div class="dimsw" role="group" aria-label="Show agency table by">${Object.entries(XT).map(([k,v])=>`<button data-d="${k}" aria-pressed="${k===dim}">${v.b}</button>`).join('')}</div>`+
+      `<div class="tscroll" tabindex="0" role="region" aria-label="${cfg.t} table">`+table(['Agency','Stops',...(cfg.h||D[dim])],rows).replace('<table class="dt">',`<table class="dt"><caption class="sr-only">${cfg.t}, ${yLab}, percent of each agency’s stops</caption>`)+`</div>`+noteRef(cfg.n,'PD = Police Department; SO = Sheriff’s Office; SD = School District. ');
+    el.querySelectorAll('.dimsw button').forEach(b=>b.onclick=()=>{state.xdim=b.dataset.d; FOCUS=`.dimsw button[data-d="${b.dataset.d}"]`; render();});
+  }
+}
+
+/* cross-reference links to notes */
+document.addEventListener('click',e=>{ const a=e.target.closest('a.nl'); if(!a) return; e.preventDefault();
+  setTab('notes'); const li=document.getElementById('note'+a.dataset.n); if(!li) return;
+  li.tabIndex=-1; li.focus({preventScroll:true}); li.scrollIntoView({behavior:'smooth',block:'center'}); li.classList.add('flash'); setTimeout(()=>li.classList.remove('flash'),1800); });
+
+/* tabs & filters */
+const tabsEl=document.getElementById('tabs');
+function setTab(t){ TAB=t; tabsEl.querySelectorAll('button').forEach(b=>{b.setAttribute('aria-selected',b.dataset.tab===t); b.tabIndex=b.dataset.tab===t?0:-1;});
+  document.querySelectorAll('.panel').forEach(p=>p.classList.toggle('on',p.id==='p-'+t)); try{history.replaceState(null,'','#'+t);}catch(e){} render(); }
+tabsEl.querySelectorAll('button').forEach(b=>b.onclick=()=>setTab(b.dataset.tab));
+tabsEl.addEventListener('keydown',e=>{ if(e.key!=='ArrowRight'&&e.key!=='ArrowLeft') return;
+  const bs=[...tabsEl.querySelectorAll('button')], i=bs.indexOf(document.activeElement); if(i<0) return;
+  const j=(i+(e.key==='ArrowRight'?1:-1)+bs.length)%bs.length; bs[j].focus(); setTab(bs[j].dataset.tab); e.preventDefault(); });
+const ySeg=document.getElementById('yearSeg'), aSel=document.getElementById('agencySel');
+['All',...YEARS].forEach(y=>{const b=document.createElement('button'); b.textContent=y==='All'?'2022–2024':y; b.dataset.y=y; b.onclick=()=>{state.year=y;sync();}; ySeg.appendChild(b);});
+aSel.innerHTML = `<option value="All">All agencies</option>`+AGENCIES.map(a=>`<option>${a}</option>`).join('');
+aSel.onchange=()=>{state.agency=aSel.value;sync();};
+document.getElementById('reset').onclick=()=>{state.year='All';state.agency='All';sync();};
+function sync(){ ySeg.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed', b.dataset.y===state.year)); aSel.value=state.agency; hideTip(); render(); }
+ySeg.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed', b.dataset.y===state.year));
+const start=(location.hash||'').slice(1); setTab([...tabsEl.querySelectorAll('button')].some(b=>b.dataset.tab===start)?start:'overview');
+let rz; addEventListener('resize',()=>{clearTimeout(rz); rz=setTimeout(render,150);});
+</script>
+
+</body>
+</html>
